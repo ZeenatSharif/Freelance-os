@@ -1,7 +1,7 @@
 import Invoices from "./pages/Invoices";
 import Clients from "./pages/Clients";
 import { useState, useEffect } from "react";
-import Login from "./pages/Login";
+import Login from "./pages/login";
 
 export default function App() {
   const [user, setUser] = useState(() => {
