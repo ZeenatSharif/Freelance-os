@@ -2,9 +2,9 @@ name: FreelanceOS CI-CD Pipeline
 
 on:
   push:
-    branches: [Development, master]
+    branches: [development, master]
   pull_request:
-    branches: [Development, master]
+    branches: [development, master]
 
 permissions:
   contents: read
@@ -47,7 +47,7 @@ jobs:
   deploy-staging:
     name: Deploy to Staging
     needs: continuous-integration
-    if: github.ref == 'refs/heads/Development' && github.event_name == 'push'
+    if: github.ref == 'refs/heads/development' && github.event_name == 'push'
     runs-on: ubuntu-latest
 
     defaults:
@@ -99,8 +99,8 @@ jobs:
         with:
           node-version: 24
 
-      - name: Deploy to Vercel Production
+      - name: Deploy to Production
         run: |
           npx vercel@latest pull --yes --environment=production --token=$VERCEL_TOKEN
           npx vercel@latest build --prod --token=$VERCEL_TOKEN
-          npx vercel@latest deploy --prebuilt --prod --token=$VERCEL_TOKEN         
+          npx vercel@latest deploy --prebuilt --prod --token=$VERCEL_TOKEN
