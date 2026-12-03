@@ -26,3 +26,6 @@ export const toggleInvoiceStatusInList = (invoices, invoiceId) => {
   });
 };
 
+export const isValidProjectTitle = (title) => {
+  return Boolean(title?.trim());
+};

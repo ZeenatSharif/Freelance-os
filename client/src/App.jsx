@@ -1,7 +1,9 @@
 import Invoices from "./pages/Invoices";
 import Clients from "./pages/Clients";
+import { isValidProjectTitle } from "./utils/projectUtils";
 import { useState, useEffect } from "react";
 import Login from "./pages/login";
+
 import {
   safeGetJSON,
   safeSetJSON,
@@ -81,7 +83,9 @@ export default function App() {
 
   const [form, setForm] = useState({ name: "", client: "", amount: "" });
   const addProject = () => {
-    if (!form.name || !form.client) return alert("Please enter project name and client");
+    if (!isValidProjectTitle(form.name) || !form.client) {
+  return alert("Please enter project name and client");
+}
     setProjects([...projects, { id: Date.now(), name: form.name, client: form.client, amount: parseInt(form.amount) || 0, due: new Date().toISOString().split('T')[0], progress: 10, status: "active" }]);
     setInvoices([...invoices, { id: Date.now(), client: form.client, amount: parseInt(form.amount) || 0, status: "pending", date: new Date().toISOString().split('T')[0], items: form.name }]);
     setForm({ name: "", client: "", amount: "" });
