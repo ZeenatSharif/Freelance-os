@@ -2,22 +2,28 @@ import Invoices from "./pages/Invoices";
 import Clients from "./pages/Clients";
 import { useState, useEffect } from "react";
 import Login from "./pages/login";
-
+import {
+  safeGetJSON,
+  safeSetJSON,
+  safeRemoveItem,
+} from "./utils/storageUtils";
+import {
+  updateProjectProgress,
+  toggleInvoiceStatusInList,
+} from "./utils/projectUtils";
 export default function App() {
-  const [user, setUser] = useState(() => {
-    const s = localStorage.getItem("freelanceos_user");
-    return s ? JSON.parse(s) : null;
-  });
+  const [user, setUser] = useState(() =>
+  safeGetJSON("freelanceos_user", null)
+);
   const [loginForm, setLoginForm] = useState({ name: "", email: "" });
   const [tab, setTab] = useState("Dashboard");
   const [invoiceFilter, setInvoiceFilter] = useState("all");
   const [selectedInvoice, setSelectedInvoice] = useState(null);
   const [isTracking, setIsTracking] = useState(false);
   const [seconds, setSeconds] = useState(0);
-  const [trackedProject, setTrackedProject] = useState(""); const [timeLogs, setTimeLogs] = useState(() => {
-    const saved = localStorage.getItem("freelanceos_time_logs");
-    return saved ? JSON.parse(saved) : [];
-  });
+  const [trackedProject, setTrackedProject] = useState("");const [timeLogs, setTimeLogs] = useState(() =>
+  safeGetJSON("freelanceos_time_logs", [])
+);
 
   const todayDate = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
   const greeting = new Date().getHours() < 12 ? "Good morning" : new Date().getHours() < 18 ? "Good afternoon" : "Good evening";
@@ -28,55 +34,46 @@ export default function App() {
     return () => clearInterval(interval);
   }, [isTracking]);
 
-  const [projects, setProjects] = useState(() => {
-    const s = localStorage.getItem("freelanceos_projects");
-    return s ? JSON.parse(s) : [
-      { id: 1, name: "Arkio Brand Identity", client: "Arkio Labs", amount: 6000, due: "2026-10-14", progress: 72, status: "active" },
-      { id: 2, name: "Vesper iOS App", client: "Vesper Inc.", amount: 12000, due: "2026-10-22", progress: 38, status: "active" },
-      { id: 3, name: "Nimbus Dashboard", client: "Nimbus Co", amount: 8500, due: "2026-10-28", progress: 55, status: "active" },
-    ];
-  });
-  const [invoices, setInvoices] = useState(() => {
-    const s = localStorage.getItem("freelanceos_invoices");
-    return s ? JSON.parse(s) : [
-      { id: 1, client: "Arkio Labs", amount: 6000, status: "pending", date: "2026-09-20", items: "Brand Identity Design" },
-      { id: 2, client: "Vesper Inc.", amount: 4000, status: "overdue", date: "2026-09-10", items: "iOS App - Milestone 1" },
-      { id: 3, client: "Nimbus Co", amount: 2150, status: "paid", date: "2026-08-15", items: "Dashboard UI" },
-    ];
-  });
-
-  useEffect(() => { localStorage.setItem("freelanceos_projects", JSON.stringify(projects)) }, [projects]);
-  useEffect(() => { localStorage.setItem("freelanceos_invoices", JSON.stringify(invoices)) }, [invoices]);
+ const [projects, setProjects] = useState(() =>
+  safeGetJSON("freelanceos_projects", [
+    { id: 1, name: "Arkio Brand Identity", client: "Arkio Labs", amount: 6000, due: "2026-10-14", progress: 72, status: "active" },
+    { id: 2, name: "Vesper iOS App", client: "Vesper Inc.", amount: 12000, due: "2026-10-22", progress: 38, status: "active" },
+    { id: 3, name: "Nimbus Dashboard", client: "Nimbus Co", amount: 8500, due: "2026-10-28", progress: 55, status: "active" },
+  ])
+);
+  const [invoices, setInvoices] = useState(() =>
+  safeGetJSON("freelanceos_invoices", [
+    { id: 1, client: "Arkio Labs", amount: 6000, status: "pending", date: "2026-09-20", items: "Brand Identity Design" },
+    { id: 2, client: "Vesper Inc.", amount: 4000, status: "overdue", date: "2026-09-10", items: "iOS App - Milestone 1" },
+    { id: 3, client: "Nimbus Co", amount: 2150, status: "paid", date: "2026-08-15", items: "Dashboard UI" },
+  ])
+);
   useEffect(() => {
-    localStorage.setItem(
-      "freelanceos_time_logs",
-      JSON.stringify(timeLogs)
-    );
-  }, [timeLogs]);
+  safeSetJSON("freelanceos_projects", projects);
+}, [projects]);
+ useEffect(() => {
+  safeSetJSON("freelanceos_invoices", invoices);
+}, [invoices]);
+ useEffect(() => {
+  safeSetJSON("freelanceos_time_logs", timeLogs);
+}, [timeLogs]);
 
   const handleLogin = () => {
     if (!loginForm.email) return alert("Please enter email");
     const u = { name: loginForm.name || "User", email: loginForm.email, letter: (loginForm.name || loginForm.email)[0].toUpperCase() };
     setUser(u);
-    localStorage.setItem("freelanceos_user", JSON.stringify(u));
+    safeSetJSON("freelanceos_user", u);
   };
-  const handleLogout = () => { localStorage.removeItem("freelanceos_user"); setUser(null); };
+  const handleLogout = () => { safeRemoveItem("freelanceos_user"); setUser(null); };
 
   const generatePDF = (inv) => {
     const win = window.open("", "_blank");
     win.document.write(`<html><head><title>Invoice #${inv.id}</title><style>body{font-family:sans-serif;padding:40px}.header{display:flex;justify-content:space-between}table{width:100%;border-collapse:collapse;margin-top:20px}td,th{border:1px solid #ddd;padding:10px}</style></head><body><div class="header"><div><h2>FreelanceOS</h2><p>Invoice #${inv.id}</p></div><div><p><b>From:</b> ${user.name} (${user.email})</p><p><b>To:</b> ${inv.client}</p><p><b>Date:</b> ${inv.date}</p></div></div><table><tr><th>Description</th><th>Amount</th></tr><tr><td>${inv.items}</td><td>$${inv.amount}</td></tr></table><h2>Total: $${inv.amount} - ${inv.status.toUpperCase()}</h2><script>window.print()</script></body></html>`);
     win.document.close();
   };
-  const toggleInvoiceStatus = (invoice) => {
+ const toggleInvoiceStatus = (invoice) => {
   setInvoices((previous) =>
-    previous.map((item) =>
-      item.id === invoice.id
-        ? {
-            ...item,
-            status: item.status === "paid" ? "pending" : "paid",
-          }
-        : item
-    )
+    toggleInvoiceStatusInList(previous, invoice.id)
   );
 
   setSelectedInvoice(null);
@@ -97,10 +94,11 @@ export default function App() {
   const avgDailyRate = invoices.length > 0 ? Math.round((totalEarned + invoicesDue) / Math.max(projects.length, 1)) : 520;
   const hourlyRate = 65;
   const earnedNow = ((seconds / 3600) * hourlyRate).toFixed(2);
-
-  const updateProgress = (id, newProgress) => {
-    setProjects(projects.map(p => p.id === id ? { ...p, progress: parseInt(newProgress) } : p));
-  };
+const updateProgress = (id, newProgress) => {
+  setProjects((currentProjects) =>
+    updateProjectProgress(currentProjects, id, newProgress)
+  );
+};
 
   if (!user) {
     return (
