@@ -17,6 +17,7 @@ import {
   safeGetJSON,
   safeSetJSON,
 } from "../utils/storageUtils";
+import { isValidProjectTitle } from "../utils/projectUtils";
 
 describe("Project Validation Tests", () => {
   const projects = [
@@ -87,5 +88,8 @@ describe("Project Validation Tests", () => {
     expect(safeSetJSON("test_key", data)).toBe(true);
     expect(safeGetJSON("test_key", null)).toEqual(data);
   });
+  it("should reject project titles containing only spaces", () => {
+  expect(isValidProjectTitle("   ")).toBe(false);
+});
 });
 
