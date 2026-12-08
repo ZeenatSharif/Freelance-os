@@ -270,21 +270,38 @@ function LoginTestWrapper({ handleLogin = vi.fn() }) {
   );
 }
 
-// LOGIN COMPONENT TESTING
+
 describe("Login Component Unit Testing", () => {
   it("should display the login form", () => {
-    render(<LoginTestWrapper />);
+    render(<Login />);
 
     expect(
       screen.getByRole("heading", { name: "FreelanceOS" })
     ).toBeInTheDocument();
 
-    expect(screen.getByPlaceholderText("Your Name")).toBeInTheDocument();
     expect(screen.getByPlaceholderText("Email Address")).toBeInTheDocument();
+
+    expect(
+      screen.getByPlaceholderText("Password (at least 6 characters)")
+    ).toBeInTheDocument();
+
+    expect(
+      screen.getByRole("button", { name: "Login" })
+    ).toBeInTheDocument();
   });
 
-  it("should update the name input", () => {
-    render(<LoginTestWrapper />);
+  it("should show name input when Sign Up is selected", () => {
+    render(<Login />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Sign Up" }));
+
+    expect(screen.getByPlaceholderText("Your Name")).toBeInTheDocument();
+  });
+
+  it("should update the name input in signup mode", () => {
+    render(<Login />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Sign Up" }));
 
     const nameInput = screen.getByPlaceholderText("Your Name");
 
@@ -296,7 +313,7 @@ describe("Login Component Unit Testing", () => {
   });
 
   it("should update the email input", () => {
-    render(<LoginTestWrapper />);
+    render(<Login />);
 
     const emailInput = screen.getByPlaceholderText("Email Address");
 
@@ -307,15 +324,13 @@ describe("Login Component Unit Testing", () => {
     expect(emailInput).toHaveValue("ali@example.com");
   });
 
-  it("should call handleLogin when Continue button is clicked", () => {
-    const handleLogin = vi.fn();
+  it("should open forgot password mode", () => {
+    render(<Login />);
 
-    render(<LoginTestWrapper handleLogin={handleLogin} />);
+    fireEvent.click(screen.getByRole("button", { name: "Forgot Password?" }));
 
-    fireEvent.click(
-      screen.getByRole("button", { name: /Continue to Workspace/i })
-    );
-
-    expect(handleLogin).toHaveBeenCalledTimes(1);
+    expect(
+      screen.getByRole("button", { name: "Send Reset Email" })
+    ).toBeInTheDocument();
   });
 });
