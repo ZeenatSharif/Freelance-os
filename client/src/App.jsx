@@ -141,7 +141,7 @@ const [authLoading, setAuthLoading] = useState(true);
   };
 
   const addProject = () => {
-const addProject = () => {
+
   const name = form.name.trim();
   const client = form.client.trim();
   const amountText = String(form.amount).trim();
